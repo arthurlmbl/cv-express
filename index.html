@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Express IA — Générateur de CV</title>
+  <style>
+    :root {
+      --accent: #1e3a8a;
+      --accent-soft: #eff6ff;
+      --font-cv: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 1320px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    h2 { margin: 18px 0 10px; font-size: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+    h2:first-child { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #e2e8f0; color: #0f172a; }
+    .item-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .cv-sheet {
+      background: #fff;
+      padding: 28px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      font-family: var(--font-cv);
+    }
+    .cv-header {
+      border-left: 5px solid var(--accent);
+      padding-left: 14px;
+      margin-bottom: 18px;
+    }
+    .cv-name { font-size: 24px; font-weight: 800; margin: 0; }
+    .cv-role { color: var(--accent); font-weight: 600; margin: 4px 0; }
+    .cv-contact { font-size: 12px; color: #475569; }
+    .cv-sec { margin-top: 16px; }
+    .cv-sec-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-weight: 700;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+    .cv-entry { margin-bottom: 10px; font-size: 13px; }
+    .cv-entry-head { font-weight: 700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    @media print {
+      header, .form-panel, .actions { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; }
+      .cv-sheet { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>CV Express IA</strong> — Formulaire structuré & aperçu en direct</div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="secondary" onclick="fillDemo()">Exemple rapide</button>
+      <button type="button" onclick="window.print()">Imprimer / PDF</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="panel form-panel">
+      <h2>1. Identité & Accroche</h2>
+      <div class="grid-2">
+        <div><label>Prénom</label><input id="firstName" oninput="render()" placeholder="Ex. Lucas" /></div>
+        <div><label>Nom</label><input id="lastName" oninput="render()" placeholder="Ex. Martin" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Ville</label><input id="city" oninput="render()" placeholder="Ex. Genève" /></div>
+        <div><label>Téléphone</label><input id="phone" oninput="render()" placeholder="+41 79 000 00 00" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Email</label><input id="email" oninput="render()" placeholder="lucas@exemple.ch" /></div>
+        <div><label>Poste / Stage visé</label><input id="targetRole" oninput="render()" placeholder="Ex. Stage d'été ou job étudiant" /></div>
+      </div>
+      <label>Profil / Accroche (en vrac, l'IA aide à reformuler)</label>
+      <textarea id="summary" oninput="render()" placeholder="Ex. motivé, sérieux, cherche un stage pour apprendre et aider l'équipe"></textarea>
+
+      <h2>2. Apparence du CV</h2>
+      <div class="grid-2">
+        <div>
+          <label>Police d'écriture</label>
+          <select id="fontSelect" onchange="updateStyle()">
+            <option value="system-ui, -apple-system, sans-serif">Moderne (Sans-serif)</option>
+            <option value="Georgia, 'Times New Roman', serif">Classique (Serif)</option>
+            <option value="'Trebuchet MS', sans-serif">Dynamique (Trebuchet)</option>
+          </select>
+        </div>
+        <div>
+          <label>Couleur principale</label>
+          <select id="colorSelect" onchange="updateStyle()">
+            <option value="#1e3a8a">Bleu nuit</option>
+            <option value="#065f46">Vert forêt</option>
+            <option value="#7f1d1d">Bordeaux</option>
+            <option value="#334155">Anthracite</option>
+          </select>
+        </div>
+      </div>
+
+      <h2>3. Stages & Jobs</h2>
+      <div id="expList"></div>
+      <button type="button" class="secondary" onclick="addExp()">+ Ajouter un stage ou job</button>
+
+      <h2>4. Formations</h2>
+      <div id="eduList"></div>
+      <button type="button" class="secondary" onclick="addEdu()">+ Ajouter une formation</button>
+
+      <h2>5. Sports, Engagements & Langues</h2>
+      <label>Sports & activités (séparés par des virgules)</label>
+      <input id="sports" oninput="render()" placeholder="Ex. Tennis, golf, bénévolat club" />
+      <label>Langues & niveaux</label>
+      <input id="languages" oninput="render()" placeholder="Ex. Français (natif), Anglais (courant)" />
+
+      <div style="margin-top:16px;">
+        <button type="button" onclick="boostText()">Améliorer mes textes avec l'IA</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="cv-sheet" id="cvPreview"></div>
+    </div>
+  </div>
+
+  <script>
+    let experiences = [{ title: '', org: '', period: '', details: '' }];
+    let educations = [{ school: '', degree: '', period: '' }];
+
+    function addExp(data = { title: '', org: '', period: '', details: '' }) {
+      experiences.push(data);
+      renderInputs();
+      render();
+    }
+
+    function addEdu(data = { school: '', degree: '', period: '' }) {
+      educations.push(data);
+      renderInputs();
+      render();
+    }
+
+    function renderInputs() {
+      const expEl = document.getElementById('expList');
+      expEl.innerHTML = experiences.map((e, i) => `
+        <div class="item-box">
+          <div class="grid-2">
+            <div><label>Poste / Stage</label><input value="${esc(e.title)}" oninput="experiences[${i}].title=this.value;render()" /></div>
+            <div><label>Entreprise / Lieu</label><input value="${esc(e.org)}" oninput="experiences[${i}].org=this.value;render()" /></div>
+          </div>
+          <label>Période</label>
+          <input value="${esc(e.period)}" oninput="experiences[${i}].period=this.value;render()" placeholder="Ex. Été 2026" />
+          <label>Tâches / Ce que tu as fait</label>
+          <textarea oninput="experiences[${i}].details=this.value;render()" placeholder="Notes en vrac...">${esc(e.details)}</textarea>
+        </div>
+      `).join('');
+
+      const eduEl = document.getElementById('eduList');
+      eduEl.innerHTML = educations.map((ed, i) => `
+        <div class="item-box">
+          <div class="grid-2">
+            <div><label>École / Établissement</label><input value="${esc(ed.school)}" oninput="educations[${i}].school=this.value;render()" /></div>
+            <div><label>Diplôme / Niveau</label><input value="${esc(ed.degree)}" oninput="educations[${i}].degree=this.value;render()" /></div>
+          </div>
+          <label>Années</label>
+          <input value="${esc(ed.period)}" oninput="educations[${i}].period=this.value;render()" placeholder="Ex. 2024 – présent" />
+        </div>
+      `).join('');
+    }
+
+    function esc(s) {
+      return String(s || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+    }
+
+    function updateStyle() {
+      document.documentElement.style.setProperty('--font-cv', document.getElementById('fontSelect').value);
+      document.documentElement.style.setProperty('--accent', document.getElementById('colorSelect').value);
+      render();
+    }
+
+    async function boostText() {
+      const summaryEl = document.getElementById('summary');
+      const payload = {
+        profile: {
+          summary: summaryEl.value,
+          internships: experiences,
+          jobs: []
+        }
+      };
+
+      try {
+        const res = await fetch('/api/improve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.summary) summaryEl.value = data.summary;
+          if (Array.isArray(data.internships) && data.internships.length) {
+            experiences = data.internships;
+            renderInputs();
+          }
+          render();
+          return;
+        }
+      } catch (_) {}
+
+      if (summaryEl.value.trim()) {
+        summaryEl.value = summaryEl.value.trim().charAt(0).toUpperCase() + summaryEl.value.trim().slice(1) + '.';
+      }
+      experiences = experiences.map(e => ({
+        ...e,
+        details: e.details
+          ? e.details.split(/[,\n]+/).map(x => x.trim()).filter(Boolean).map(x => '• ' + x.charAt(0).toUpperCase() + x.slice(1)).join('\n')
+          : ''
+      }));
+      renderInputs();
+      render();
+    }
+
+    function fillDemo() {
+      document.getElementById('firstName').value = 'Camille';
+      document.getElementById('lastName').value = 'Laurent';
+      document.getElementById('city').value = 'Genève';
+      document.getElementById('phone').value = '+41 78 123 45 67';
+      document.getElementById('email').value = 'camille.laurent@exemple.ch';
+      document.getElementById('targetRole').value = 'Recherche un stage ou job d’été';
+      document.getElementById('summary').value = 'Élève sérieux et dynamique, habitué au travail en équipe et rapide à apprendre.';
+      document.getElementById('sports').value = 'Tennis, course à pied, organisation d’événements';
+      document.getElementById('languages').value = 'Français (natif), Anglais (courant)';
+      experiences = [
+        {
+          title: 'Aide à l’accueil et logistique',
+          org: 'Tournoi local',
+          period: 'Été 2025',
+          details: 'Accueil des participants, préparation du matériel, soutien à l’organisation'
+        }
+      ];
+      educations = [
+        {
+          school: 'École secondaire de Genève',
+          degree: 'Cursus général',
+          period: '2023 – présent'
+        }
+      ];
+      renderInputs();
+      render();
+    }
+
+    function render() {
+      const fn = document.getElementById('firstName').value.trim();
+      const ln = document.getElementById('lastName').value.trim();
+      const fullName = `${fn} ${ln}`.trim() || 'Prénom Nom';
+      const role = document.getElementById('targetRole').value.trim() || 'Titre / Objectif';
+      const city = document.getElementById('city').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const summary = document.getElementById('summary').value.trim();
+      const sports = document.getElementById('sports').value.trim();
+      const langs = document.getElementById('languages').value.trim();
+
+      const contactParts = [city, phone, email].filter(Boolean).join(' • ');
+
+      const expHtml = experiences.filter(e => e.title || e.org || e.details).map(e => `
+        <div class="cv-entry">
+          <div class="cv-entry-head">${esc(e.title || 'Expérience')} ${e.org ? '— ' + esc(e.org) : ''} ${e.period ? '(' + esc(e.period) + ')' : ''}</div>
+          <div style="white-space:pre-line; margin-top:4px;">${esc(e.details)}</div>
+        </div>
+      `).join('');
+
+      const eduHtml = educations.filter(ed => ed.school || ed.degree).map(ed => `
+        <div class="cv-entry">
+          <div class="cv-entry-head">${esc(ed.degree || 'Formation')} — ${esc(ed.school)} ${ed.period ? '(' + esc(ed.period) + ')' : ''}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('cvPreview').innerHTML = `
+        <div class="cv-header">
+          <p class="cv-name">${esc(fullName)}</p>
+          <div class="cv-role">${esc(role)}</div>
+          <div class="cv-contact">${esc(contactParts)}</div>
+        </div>
+        ${summary ? `<div class="cv-sec"><div class="cv-sec-title">Profil</div><div style="font-size:13px;">${esc(summary)}</div></div>` : ''}
+        ${expHtml ? `<div class="cv-sec"><div class="cv-sec-title">Expériences & Stages</div>${expHtml}</div>` : ''}
+        ${eduHtml ? `<div class="cv-sec"><div class="cv-sec-title">Formations</div>${eduHtml}</div>` : ''}
+        ${langs ? `<div class="cv-sec"><div class="cv-sec-title">Langues</div><div style="font-size:13px;">${esc(langs)}</div></div>` : ''}
+        ${sports ? `<div class="cv-sec"><div class="cv-sec-title">Sports & Centres d'intérêt</div><div style="font-size:13px;">${esc(sports)}</div></div>` : ''}
+      `;
+    }
+
+    renderInputs();
+    render();
+  </script>
+</body>
+</html>
